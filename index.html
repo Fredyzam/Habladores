@@ -246,6 +246,7 @@ function layout(v,o){
   var qs="p="+encodeURIComponent(v.placa);
   if(v.marca)qs+="&b="+encodeURIComponent(v.marca.slice(0,16));
   if(v.modelo)qs+="&y="+v.modelo;
+        if(v.linea&&(!digits(v.km)||!digits(v.precio)))qs+="&l="+encodeURIComponent(v.linea.toUpperCase().replace(/[^A-Z0-9 ]/g,"").slice(0,12));
   var kk=digits(v.km),vv=digits(v.precio);
   if(kk)qs+="&k="+kk;
   if(vv)qs+="&v="+vv;
@@ -441,7 +442,7 @@ var Core={qrMatrix:qrMatrix,parseRows:parseRows,buildVehicle:buildVehicle,layout
   var dlst=$("plList");dlst.innerHTML="";S.items.forEach(function(it){var o=document.createElement("option");o.value=it.v.placa||"";dlst.appendChild(o);});
   $("all").checked=c>0&&c===S.items.filter(elig).length;
  }
- function refresh(){renderTable();renderPreview();$("clear1").hidden=$("clear2").hidden=S.isSample||!S.items.length;}
+ function refresh(){renderTable();renderPreview();$("clear1").hidden=$("clear2").hidden=!S.items.length;}
  function clearAll(){
   S.items=[];S.workbook=null;S.fileName="";S.isSample=false;S.active=0;
   $("file").value="";$("sheetSel").innerHTML="";$("sheetRow").hidden=true;
