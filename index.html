@@ -239,7 +239,16 @@ function layout(v,o){
  var P=[],m=o.measure,CX=PW/2,BX=56,BW=PW-2*BX;
  var fit=function(s,size,bold,maxW,min){while(size>(min||9)&&m(s,size,bold)>maxW)size-=1;return size;};
  var d=function(x){return x||"—";};
- var qrUrl=(o.qrBase&&v.placa)?o.qrBase+(o.qrBase.indexOf("?")>=0?"&":"?")+"p="+encodeURIComponent(v.placa):"";
+ var qrUrl="";
+ if(o.qrBase&&v.placa){
+  var qs="p="+encodeURIComponent(v.placa);
+  if(v.marca)qs+="&b="+encodeURIComponent(v.marca.slice(0,16));
+  if(v.modelo)qs+="&y="+v.modelo;
+  var kk=digits(v.km),vv=digits(v.precio);
+  if(kk)qs+="&k="+kk;
+  if(vv)qs+="&v="+vv;
+  qrUrl=o.qrBase+(o.qrBase.indexOf("?")>=0?"&":"?")+qs;
+ }
  var dy=qrUrl?0:50;
  P.push({t:"rect",x:MG,y:MG,w:PW-2*MG,h:PH-2*MG,fill:false,lw:1});
  if(o.logo&&o.logo.w>0&&o.logo.h>0){
@@ -369,7 +378,7 @@ var Core={qrMatrix:qrMatrix,parseRows:parseRows,buildVehicle:buildVehicle,layout
  function allow(){return $("allowMiss").checked;}
  function elig(it){return it.missing.length===0||allow();}
  function qrBase(){var u=$("qrUrl").value.trim();return /^https:\/\//i.test(u)?u:"";}
- function qrHint(){var u=$("qrUrl").value.trim(),e=$("qrHint");e.style.color=(u&&!qrBase())?"var(--warn)":"var(--muted)";e.textContent=!u?"Sin enlace, el hablador sale sin QR.":(!qrBase()?"El enlace debe empezar por https://":"Cada QR agrega ?p=PLACA al final del enlace.");
+ function qrHint(){var u=$("qrUrl").value.trim(),e=$("qrHint");e.style.color=(u&&!qrBase())?"var(--warn)":"var(--muted)";e.textContent=!u?"Sin enlace, el hablador sale sin QR.":(!qrBase()?"El enlace debe empezar por https://":"Cada QR agrega la placa y los datos del vehículo al final del enlace.");
   var al=$("adminLink");if(qrBase()){al.href=qrBase()+(qrBase().indexOf("?")>=0?"&":"?")+"admin=1";al.hidden=false;}else{al.hidden=true;}}
  function opts(){return {legal:$("legal").value,tagline:$("tag").value,logo:S.logo,qrIcon:S.qrIcon,qrBase:qrBase(),measure:Core.makeMeasure()};}
  function renderPreview(){
