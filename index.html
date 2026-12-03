@@ -44,7 +44,7 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 .msg.err{color:var(--warn)}
 .cols{font-size:13px;color:var(--muted);margin:10px 0 0}
 .big{width:100%;font-size:15px;padding:12px 18px}
-.green{background:#00B694;border-color:#00B694;color:#04342C;font-weight:600;width:100%;text-align:center;padding:12px 18px;font-size:15px}
+.clr{background:#fff;border:1px solid #c9d3d8;color:#38505a}.green{background:#00B694;border-color:#00B694;color:#04342C;font-weight:600;width:100%;text-align:center;padding:12px 18px;font-size:15px}
 .green:hover{background:#00a283}
 .printinfo{font-size:14px;color:var(--muted);margin:0 0 12px}
 .byplate{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
@@ -83,7 +83,7 @@ a.btn{text-decoration:none;display:inline-block}
   <div class="grid">
     <div>
       <section class="card" aria-labelledby="h1">
-        <h2 id="h1">1. Sube el inventario</h2>
+        <div class="row" style="justify-content:space-between;align-items:center"><h2 id="h1" style="margin:0">1. Sube el inventario</h2><button type="button" class="clr" id="clear1" hidden>Limpiar</button></div>
         <p class="hint">Excel (.xlsx) o CSV. La primera fila con la columna PLACA se toma como encabezado.</p>
         <div class="drop" id="drop">
           <p style="margin:0 0 10px"><strong>Arrastra el archivo aquí</strong> o</p>
@@ -121,6 +121,7 @@ a.btn{text-decoration:none;display:inline-block}
           </div>
           <p class="msg" id="oneMsg" role="status" style="margin:8px 0 0"></p>
         </div>
+        <div class="byplate"><button type="button" class="clr" id="clear2" hidden>Limpiar y cargar otro archivo</button></div>
       </section>
     </div>
     <aside class="side">
@@ -419,7 +420,16 @@ var Core={qrMatrix:qrMatrix,parseRows:parseRows,buildVehicle:buildVehicle,layout
   var dlst=$("plList");dlst.innerHTML="";S.items.forEach(function(it){var o=document.createElement("option");o.value=it.v.placa||"";dlst.appendChild(o);});
   $("all").checked=c>0&&c===S.items.filter(elig).length;
  }
- function refresh(){renderTable();renderPreview();}
+ function refresh(){renderTable();renderPreview();$("clear1").hidden=$("clear2").hidden=S.isSample;}
+ function clearAll(){
+  S.items=[];S.workbook=null;S.fileName="";sample();
+  $("file").value="";$("sheetSel").innerHTML="";$("sheetRow").hidden=true;
+  $("allowMiss").checked=false;$("onePl").value="";
+  msg("loadMsg","",false);msg("goMsg","",false);msg("oneMsg","",false);
+  refresh();
+ }
+ ["clear1","clear2"].forEach(function(i){$(i).addEventListener("click",clearAll);});
+
  function msg(id,t,err){var e=$(id);if(id==="loadMsg"&&!err)t="";e.textContent=t;e.className="msg"+(err?" err":"");}
  function loadSheet(name){
   var ws=S.workbook.Sheets[name];
