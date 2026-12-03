@@ -56,6 +56,7 @@ details.card[open]>summary{margin-bottom:14px}
 .cols code{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
 .tablewrap{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+input.ed{font:inherit;font-size:13px;color:inherit;width:auto;border:1px solid transparent;border-radius:5px;background:transparent;padding:4px 6px;margin:0}input.ed:hover{border-color:#c9d3d8;background:#fff}input.ed:focus{border-color:#0076FD;background:#fff;outline:none}input.ed.empty{background:var(--warn-bg);border-color:#f1d3a8}input.ed.empty::placeholder{color:#a8731f}
 th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 th{position:sticky;top:0;background:var(--panel);font-weight:600;font-size:12px;color:var(--muted)}
 tbody tr{cursor:pointer}
@@ -97,7 +98,7 @@ a.btn{text-decoration:none;display:inline-block}
       </section>
       <section class="card" aria-labelledby="h2">
         <h2 id="h2">2. Revisa y elige los vehículos</h2>
-        <p class="hint">Toca una fila para verla en la vista previa. Las filas con datos faltantes no se incluyen, salvo que lo actives abajo.</p>
+        <p class="hint">Toca una fila para verla en la vista previa. Los datos faltantes aparecen resaltados: escríbelos ahí mismo para completar el vehículo. También puedes corregir cualquier dato.</p>
         <div class="sum"><span id="count"></span><span id="exnote"></span></div>
         <div class="tablewrap">
           <table>
@@ -388,23 +389,43 @@ var Core={qrMatrix:qrMatrix,parseRows:parseRows,buildVehicle:buildVehicle,layout
   $("pv").innerHTML=primsToSvg(layout(it.v,opts()));
   $("pvCap").textContent=(S.isSample?"Ejemplo: ":"")+it.v.placa+(it.missing.length?" · faltan: "+it.missing.join(", "):"");
  }
- function cell(tr,txt,cls){var td=document.createElement("td");td.textContent=txt;if(cls)td.className=cls;tr.appendChild(td);return td;}
+ var COLS=[["placa","Placa","pl"],["marca","Marca"],["linea","Línea"],["cil","Cilindraje"],["modelo","Modelo"],["km","Kilometraje"],["precio","Precio"]];
  function renderTable(){
   var tb=$("tb");tb.innerHTML="";
   S.items.forEach(function(it,i){
-   var tr=document.createElement("tr");tr.tabIndex=0;if(i===S.active)tr.className="act";
+   var tr=document.createElement("tr");if(i===S.active)tr.className="act";
    var td=document.createElement("td"),cb=document.createElement("input");
    cb.type="checkbox";cb.checked=it.sel&&elig(it);cb.disabled=!elig(it);cb.setAttribute("aria-label","Incluir "+it.v.placa);
    cb.addEventListener("click",function(e){e.stopPropagation();});
    cb.addEventListener("change",function(){it.sel=cb.checked;updateCount();});
    td.appendChild(cb);tr.appendChild(td);
-   cell(tr,it.v.placa,"pl");cell(tr,it.v.marca);cell(tr,it.v.linea);cell(tr,it.v.cil);cell(tr,it.v.modelo);cell(tr,it.v.km);cell(tr,it.v.precio);
    var st=document.createElement("td"),pill=document.createElement("span");
-   pill.className="pill "+(it.missing.length?"no":"ok");pill.textContent=it.missing.length?"Falta: "+it.missing.join(", "):"Listo";
+   var ins={};
+   function sync(){
+    COLS.forEach(function(c){var k=c[0],inp=ins[k];inp.value=it.v[k]||"";inp.className="ed"+(it.v[k]?"":" empty");});
+    pill.className="pill "+(it.missing.length?"no":"ok");pill.textContent=it.missing.length?"Falta: "+it.missing.join(", "):"Listo";
+    cb.checked=it.sel&&elig(it);cb.disabled=!elig(it);cb.setAttribute("aria-label","Incluir "+it.v.placa);
+   }
+   COLS.forEach(function(c){
+    var k=c[0],cell=document.createElement("td"),inp=document.createElement("input");
+    inp.type="text";inp.setAttribute("aria-label",c[1]+" de "+(it.v.placa||"fila "+(i+1)));inp.placeholder="Escribir";inp.autocomplete="off";inp.spellcheck=false;
+    if(k==="placa")inp.style.textTransform="uppercase";
+    inp.size=k==="linea"?16:(k==="placa"||k==="modelo"?9:12);
+    ins[k]=inp;cell.appendChild(inp);tr.appendChild(cell);
+    inp.addEventListener("focus",function(){pick();});
+    inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();inp.blur();}if(e.key==="Escape"){inp.value=it.v[k]||"";inp.blur();}});
+    inp.addEventListener("change",function(){
+     var was=it.missing.length;
+     it.rec[k]=inp.value;
+     var b=buildVehicle(it.rec);it.v=b.v;it.missing=b.missing;
+     if(was&&!it.missing.length)it.sel=true;
+     sync();updateCount();if(S.active===i)renderPreview();
+    });
+   });
    st.appendChild(pill);tr.appendChild(st);
-   var pick=function(){S.active=i;[].forEach.call(tb.children,function(r,j){r.className=j===i?"act":"";});renderPreview();};
+   sync();
+   var pick=function(){if(S.active===i)return;S.active=i;[].forEach.call(tb.children,function(r,j){r.className=j===i?"act":"";});renderPreview();};
    tr.addEventListener("click",pick);
-   tr.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
    tb.appendChild(tr);
   });
   updateCount();
