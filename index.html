@@ -218,8 +218,9 @@ function buildVehicle(rec){
  else if(/\d/.test(cr)){v.cil=fmtInt(digits(cr))+" cc";}
  else{v.cil=cr;}
  var pd=digits(rec.precio).replace(/^0+/,"");
- v.precio=pd!==""?"$ "+fmtInt(pd):"";
- FIELDS.forEach(function(f){if(!v[f.key])missing.push(f.label);});
+ var lowPrice=pd!==""&&Number(pd)<1000000;
+ v.precio=(pd!==""&&!lowPrice)?"$ "+fmtInt(pd):"";
+ FIELDS.forEach(function(f){if(!v[f.key])missing.push(f.key==="precio"&&lowPrice?"Precio incompleto (escríbelo en pesos, ej. 61.900.000)":f.label);});
  return {v:v,missing:missing};
 }
 function wrapText(text,size,maxW,m){
@@ -403,7 +404,7 @@ var Core={qrMatrix:qrMatrix,parseRows:parseRows,buildVehicle:buildVehicle,layout
    var st=document.createElement("td"),pill=document.createElement("span");
    var ins={};
    function sync(){
-    COLS.forEach(function(c){var k=c[0],inp=ins[k];inp.value=it.v[k]||"";inp.className="ed"+(it.v[k]?"":" empty");});
+    COLS.forEach(function(c){var k=c[0],inp=ins[k];inp.value=it.v[k]||String(it.rec[k]==null?"":it.rec[k]).trim();inp.className="ed"+(it.v[k]?"":" empty");});
     pill.className="pill "+(it.missing.length?"no":"ok");pill.textContent=it.missing.length?"Falta: "+it.missing.join(", "):"Listo";
     cb.checked=it.sel&&elig(it);cb.disabled=!elig(it);cb.setAttribute("aria-label","Incluir "+it.v.placa);
    }
