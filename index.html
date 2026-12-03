@@ -385,7 +385,7 @@ var Core={qrMatrix:qrMatrix,parseRows:parseRows,buildVehicle:buildVehicle,layout
  function opts(){return {legal:$("legal").value,tagline:$("tag").value,logo:S.logo,qrIcon:S.qrIcon,qrBase:qrBase(),measure:Core.makeMeasure()};}
  function renderPreview(){
   var it=S.items[S.active]||S.items[0];
-  if(!it){$("pv").innerHTML="";return;}
+  if(!it){$("pv").innerHTML="";$("pvCap").textContent="Sube un inventario para ver la vista previa.";return;}
   $("pv").innerHTML=primsToSvg(layout(it.v,opts()));
   $("pvCap").textContent=(S.isSample?"Ejemplo: ":"")+it.v.placa+(it.missing.length?" · faltan: "+it.missing.join(", "):"");
  }
@@ -434,16 +434,16 @@ var Core={qrMatrix:qrMatrix,parseRows:parseRows,buildVehicle:buildVehicle,layout
  function updateCount(){
   var n=S.items.length,ok=S.items.filter(function(i){return i.missing.length===0;}).length,c=chosen().length;
   $("count").textContent=n+(n===1?" vehículo":" vehículos")+" · "+ok+" completos · "+(n-ok)+" con datos faltantes";
-  $("exnote").textContent=S.isSample?"Datos de ejemplo. Sube tu inventario para reemplazarlos.":S.fileName;
+  $("exnote").textContent=S.isSample?"Datos de ejemplo. Sube tu inventario para reemplazarlos.":(S.items.length?S.fileName:"Sube un inventario para empezar.");
   var go=$("go");go.textContent=c?"Descargar todo ("+c+")":"Descargar todo";
   go.disabled=c===0;
   $("printInfo").textContent=c?"Se imprimirán "+c+(c===1?" hablador (1 hoja carta).":" habladores ("+c+" hojas carta)."):"No hay habladores elegidos para imprimir.";
   var dlst=$("plList");dlst.innerHTML="";S.items.forEach(function(it){var o=document.createElement("option");o.value=it.v.placa||"";dlst.appendChild(o);});
   $("all").checked=c>0&&c===S.items.filter(elig).length;
  }
- function refresh(){renderTable();renderPreview();$("clear1").hidden=$("clear2").hidden=S.isSample;}
+ function refresh(){renderTable();renderPreview();$("clear1").hidden=$("clear2").hidden=S.isSample||!S.items.length;}
  function clearAll(){
-  S.items=[];S.workbook=null;S.fileName="";sample();
+  S.items=[];S.workbook=null;S.fileName="";S.isSample=false;S.active=0;
   $("file").value="";$("sheetSel").innerHTML="";$("sheetRow").hidden=true;
   $("allowMiss").checked=false;$("onePl").value="";
   msg("loadMsg","",false);msg("goMsg","",false);msg("oneMsg","",false);
