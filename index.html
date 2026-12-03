@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habladores Bellpi</title>
+<style>
+:root{--ink:#15181c;--paper:#f3f7f8;--panel:#fff;--line:#d3dde0;--muted:#56606a;--blue:#0076FD;--green:#00B694;--accent:#0076FD;--accent-ink:#0059c4;--on-accent:#fff;--ok:#00775f;--ok-bg:#dff5ef;--warn:#8a4b00;--warn-bg:#fdf0dc;--field:#fff;--tint:#e6f2ff}
+/* layout: steps on the left, sticky paper preview and settings on the right; brand colors blue and green */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#eceef0;--paper:#0f1417;--panel:#192024;--line:#2d383e;--muted:#9aa7b0;--accent:#0076FD;--accent-ink:#6db3ff;--ok:#4fd8bb;--ok-bg:#123329;--warn:#f0b868;--warn-bg:#382a14;--field:#12181b;--tint:#12263d;color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#eceef0;--paper:#0f1417;--panel:#192024;--line:#2d383e;--muted:#9aa7b0;--accent:#0076FD;--accent-ink:#6db3ff;--ok:#4fd8bb;--ok-bg:#123329;--warn:#f0b868;--warn-bg:#382a14;--field:#12181b;--tint:#12263d;color-scheme:dark}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 48px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding-bottom:16px;margin-bottom:22px;position:relative}
+.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--green))}
+.brandrow{display:flex;align-items:center;gap:12px}
+.brandrow svg{height:46px;width:auto;display:block}
+.top p{margin:0;color:var(--muted);max-width:46ch}
+h2{font-size:17px;margin:0 0 4px;text-wrap:balance}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+@media (max-width:920px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:18px}
+.hint{color:var(--muted);font-size:13px;margin:0 0 12px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 14px}
+button:hover{border-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--blue)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600;padding:11px 18px}
+.primary[disabled]{opacity:.55;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],textarea,select{font:inherit;width:100%;box-sizing:border-box;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:120px;resize:vertical;font-size:13px}
+label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:22px;text-align:center;color:var(--muted)}
+.drop.over{border-color:var(--accent);background:var(--tint)}
+.drop strong{color:var(--ink)}
+.msg{font-size:13px;margin:10px 0 0;min-height:1.2em}
+.msg.err{color:var(--warn)}
+.cols{font-size:13px;color:var(--muted);margin:10px 0 0}
+.big{width:100%;font-size:15px;padding:12px 18px}
+.green{background:#00B694;border-color:#00B694;color:#04342C;font-weight:600;width:100%;text-align:center;padding:12px 18px;font-size:15px}
+.green:hover{background:#00a283}
+.printinfo{font-size:14px;color:var(--muted);margin:0 0 12px}
+.byplate{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+details.card>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:600}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::after{content:"\25BE";font-size:16px;color:var(--muted);transition:transform .15s}
+details.card[open]>summary::after{transform:rotate(180deg)}
+details.card[open]>summary{margin-bottom:14px}
+.cols code{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+.tablewrap{overflow:auto;max-height:430px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--panel);font-weight:600;font-size:12px;color:var(--muted)}
+tbody tr{cursor:pointer}
+tbody tr.act{background:var(--tint)}
+td.pl{font-weight:700;letter-spacing:.5px}
+.pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.no{background:var(--warn-bg);color:var(--warn)}
+.sum{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px;font-size:13px;color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px}
+.side{position:sticky;top:16px}
+.paper{background:#fff;border:1px solid var(--line);box-shadow:0 1px 6px rgba(0,0,0,.12);line-height:0}
+.paper svg{width:100%;height:auto;display:block}
+.cap{font-size:13px;color:var(--muted);margin:8px 0 14px}
+.logoRow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.logoRow img{height:34px;max-width:140px;border:1px solid var(--line);background:#fff;padding:2px}
+a.btn{text-decoration:none;display:inline-block}
+.tag{font-size:12px;border:1px solid var(--green);border-radius:4px;padding:1px 7px;color:var(--ok)}
+</style>
+<div class="wrap">
+  <div class="top">
+    <div class="brandrow"><svg id="brandLogo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 559" role="img" aria-label="bellpi"> <g> <g> <linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="606.5626" y1="217.4882" x2="1863.0992" y2="217.4882"> <stop offset="0" style="stop-color:#0076FD"/> <stop offset="1" style="stop-color:#00B694"/> </linearGradient> <path fill="url(#SVGID_1_)" d="M671.5,156.3c9.3-11.4,21.4-20.5,36.3-27.2c14.9-6.7,32.2-10.1,51.9-10.1c19.7,0,38.8,3.8,57.3,11.4 c18.5,7.6,34.8,18.3,49,31.9c14.2,13.7,25.5,29.8,34,48.5c8.5,18.7,12.7,39.1,12.7,61.2c0,21.8-4.2,42-12.7,60.7 c-8.5,18.7-19.8,34.8-34,48.3c-14.2,13.5-30.5,24-49,31.7c-18.5,7.6-37.6,11.4-57.3,11.4c-9.3,0-18.4-1.1-27.2-3.4 c-8.8-2.3-17.1-5.2-24.9-8.8c-7.8-3.6-15-7.9-21.5-12.7c-6.6-4.8-12.1-9.9-16.6-15c-1,10-3.7,18.2-8,24.4 c-4.3,6.2-12.5,9.3-24.6,9.3c-7.3,0-13.3-2.4-18.2-7.3c-4.8-4.8-7.3-11.2-7.3-19.2V40.5c0-9,2.9-16.2,8.6-21.5 c5.7-5.4,12.9-8,21.5-8c9.3,0,16.7,2.7,22.1,8c5.4,5.4,8,12.5,8,21.5V156.3z M759.8,178.6c-12.5,0-24.1,2.4-34.8,7.3 c-10.7,4.8-20.1,11.5-28,20c-8,8.5-14.2,18.4-18.7,29.8c-4.5,11.4-6.7,23.5-6.7,36.3c0,12.8,2.2,24.8,6.7,36.1 c4.5,11.2,10.7,21,18.7,29.3c8,8.3,17.3,14.9,28,19.7c10.7,4.8,22.3,7.3,34.8,7.3c12.8,0,24.9-2.4,36.3-7.3 c11.4-4.8,21.3-11.4,29.6-19.7c8.3-8.3,14.9-18.1,19.7-29.3c4.8-11.2,7.3-23.3,7.3-36.1c0-12.8-2.4-24.9-7.3-36.3 c-4.8-11.4-11.4-21.4-19.7-29.8c-8.3-8.5-18.2-15.1-29.6-20C784.7,181,772.6,178.6,759.8,178.6z"/> <linearGradient id="SVGID_2_" gradientUnits="userSpaceOnUse" x1="606.5626" y1="271.4564" x2="1863.0992" y2="271.4564"> <stop offset="0" style="stop-color:#0076FD"/> <stop offset="1" style="stop-color:#00B694"/> </linearGradient> <path fill="url(#SVGID_2_)" d="M1095,118.9c20.8,0,40.4,4,58.9,11.9c18.5,8,34.7,18.6,48.5,31.9c13.8,13.3,24.8,28.9,33,46.7 c8.1,17.8,12.2,36.6,12.2,56.3c0,10-2.6,17.6-7.8,22.8c-5.2,5.2-12.5,7.8-21.8,7.8h-210.7c1.7,9.7,5.4,18.7,10.9,27 c5.5,8.3,12.4,15.5,20.5,21.5c8.1,6.1,17,10.8,26.7,14.3c9.7,3.5,19.5,5.2,29.6,5.2c12.8,0,24.6-2.2,35.3-6.7 c10.7-4.5,20.2-10.9,28.5-19.2c3.5-3.1,7.3-5.6,11.4-7.5c4.2-1.9,8.1-2.9,11.9-2.9c8,0,14.6,2.9,20,8.8c5.4,5.9,8,12.8,8,20.8 c0,4.2-0.5,8.1-1.6,11.9c-1,3.8-3.1,7.3-6.2,10.4c-13.5,14.9-29.4,25.9-47.7,33.2c-18.3,7.3-38.2,10.9-59.7,10.9 c-21.1,0-40.9-4-59.4-11.9c-18.5-8-34.7-18.8-48.5-32.4c-13.8-13.7-24.7-29.7-32.7-48.3c-8-18.5-11.9-38.3-11.9-59.4 c0-21.1,4-40.9,11.9-59.4c8-18.5,18.9-34.7,32.7-48.5c13.8-13.8,30-24.8,48.5-33C1054.1,123,1073.9,118.9,1095,118.9z M1095,178.6 c-10,0-19.9,1.7-29.6,5.2c-9.7,3.5-18.4,8.3-26.2,14.5c-7.8,6.2-14.5,13.5-20,21.8c-5.5,8.3-9.3,17.3-11.4,27h174.4 c-1.7-9.7-5.4-18.7-10.9-27c-5.5-8.3-12.3-15.6-20.2-21.8c-8-6.2-16.8-11.1-26.5-14.5C1114.9,180.3,1105,178.6,1095,178.6z"/> <linearGradient id="SVGID_3_" gradientUnits="userSpaceOnUse" x1="606.5626" y1="214.3754" x2="1863.0992" y2="214.3754"> <stop offset="0" style="stop-color:#0076FD"/> <stop offset="1" style="stop-color:#00B694"/> </linearGradient> <path fill="url(#SVGID_3_)" d="M1347.2,387.7c0,9.3-2.7,16.7-8,22.1c-5.4,5.4-12.7,8-22.1,8c-8.3,0-15.3-2.7-21-8 c-5.7-5.4-8.6-12.7-8.6-22.1V40.5c0-9,2.9-16.2,8.6-21.5c5.7-5.4,12.7-8,21-8c9.3,0,16.7,2.7,22.1,8c5.4,5.4,8,12.5,8,21.5V387.7z "/> <linearGradient id="SVGID_4_" gradientUnits="userSpaceOnUse" x1="606.5626" y1="214.3754" x2="1863.0992" y2="214.3754"> <stop offset="0" style="stop-color:#0076FD"/> <stop offset="1" style="stop-color:#00B694"/> </linearGradient> <path fill="url(#SVGID_4_)" d="M1459.5,387.7c0,9.3-2.7,16.7-8,22.1c-5.4,5.4-12.7,8-22.1,8c-8.3,0-15.3-2.7-21-8 c-5.7-5.4-8.6-12.7-8.6-22.1V40.5c0-9,2.9-16.2,8.6-21.5c5.7-5.4,12.7-8,21-8c9.3,0,16.7,2.7,22.1,8c5.4,5.4,8,12.5,8,21.5V387.7z "/> <linearGradient id="SVGID_5_" gradientUnits="userSpaceOnUse" x1="606.5626" y1="333.4682" x2="1863.0992" y2="333.4682"> <stop offset="0" style="stop-color:#0076FD"/> <stop offset="1" style="stop-color:#00B694"/> </linearGradient> <path fill="url(#SVGID_5_)" d="M1570.6,518.5c0,9-2.7,16.2-8,21.5c-5.4,5.4-12.7,8-22.1,8c-8.7,0-15.8-2.7-21.5-8 c-5.7-5.4-8.6-12.5-8.6-21.5V151.6c0-8,2.5-14.3,7.5-18.9c5-4.7,11-7,17.9-7c10.7,0,18.2,2.9,22.6,8.6c4.3,5.7,7.7,14.1,10.1,25.2 c4.5-5.2,10-10.2,16.6-15c6.6-4.8,13.8-9.2,21.5-13c7.8-3.8,16.1-6.8,24.9-9.1c8.8-2.2,17.9-3.4,27.2-3.4c19.7,0,38.8,4,57.3,11.9 c18.5,8,34.8,18.9,49,32.7c14.2,13.8,25.5,30,34,48.5c8.5,18.5,12.7,38.3,12.7,59.4c0,21.1-4.2,40.9-12.7,59.4 c-8.5,18.5-19.8,34.7-34,48.5c-14.2,13.8-30.5,24.7-49,32.7c-18.5,8-37.6,11.9-57.3,11.9c-19.7,0-37-3.4-51.9-10.1 c-14.9-6.7-27-15.7-36.3-26.7V518.5z M1658.8,364.3c12.8,0,24.9-2.4,36.3-7.3c11.4-4.8,21.3-11.5,29.6-20 c8.3-8.5,14.9-18.3,19.7-29.6c4.8-11.2,7.3-23.3,7.3-36.1c0-12.8-2.4-24.8-7.3-36.1c-4.8-11.2-11.4-21.1-19.7-29.6 c-8.3-8.5-18.2-15.1-29.6-20c-11.4-4.8-23.5-7.3-36.3-7.3c-12.5,0-24.1,2.4-34.8,7.3c-10.7,4.8-20.1,11.5-28,20 c-8,8.5-14.2,18.3-18.7,29.6c-4.5,11.2-6.7,23.3-6.7,36.1c0,12.8,2.2,24.8,6.7,36.1c4.5,11.2,10.7,21.1,18.7,29.6 c8,8.5,17.3,15.1,28,20C1634.8,361.9,1646.4,364.3,1658.8,364.3z"/> <linearGradient id="SVGID_6_" gradientUnits="userSpaceOnUse" x1="606.5626" y1="214.3754" x2="1863.0992" y2="214.3754"> <stop offset="0" style="stop-color:#0076FD"/> <stop offset="1" style="stop-color:#00B694"/> </linearGradient> <path fill="url(#SVGID_6_)" d="M1911,82.1c0,9-2.7,16.2-8,21.5c-5.4,5.4-12.7,8-22.1,8c-8.3,0-15.3-2.7-21-8c-5.7-5.4-8.6-12.5-8.6-21.5 V40.5c0-9,2.9-16.2,8.6-21.5c5.7-5.4,12.7-8,21-8c9.3,0,16.7,2.7,22.1,8c5.4,5.4,8,12.5,8,21.5V82.1z M1911,387.7 c0,9.3-2.7,16.7-8,22.1c-5.4,5.4-12.7,8-22.1,8c-8.3,0-15.3-2.7-21-8c-5.7-5.4-8.6-12.7-8.6-22.1V165.6c0-8.6,2.9-15.7,8.6-21.3 c5.7-5.5,12.7-8.3,21-8.3c9.3,0,16.7,2.8,22.1,8.3c5.4,5.5,8,12.6,8,21.3V387.7z"/> </g> <g> <g> <path fill="#00B694" d="M110.6,132.1c-2.2,0-4.3-0.7-6.1-2.3c-4-3.4-4.4-9.3-1.1-13.3c15.8-18.6,32.7-28.3,54.8-31.6 c5.2-0.8,10,2.8,10.7,7.9c0.8,5.2-2.8,10-7.9,10.7c-17.4,2.6-30.4,10.1-43.2,25.2C115.9,131,113.2,132.1,110.6,132.1z"/> </g> <g> <path fill="#00B694" d="M73.7,122.6c-1.7,0-3.5-0.5-5.1-1.5c-4.4-2.8-5.7-8.7-2.9-13c14.7-22.9,35.1-37,49.8-44.8 c17.8-9.5,36.9-14.9,51.1-14.3c5.2,0.2,9.3,4.6,9.1,9.8s-4.6,9.3-9.8,9.1c-20.6-0.8-62.5,16.6-84.2,50.4 C79.8,121.1,76.8,122.6,73.7,122.6z"/> </g> <g> <path fill="#00B694" d="M38.8,114.1c-1.7,0-3.3-0.4-4.8-1.3c-4.5-2.7-5.9-8.5-3.2-13C59.8,51.2,119.6,16,172.8,16 c5.2,0,9.4,4.2,9.4,9.4s-4.2,9.4-9.4,9.4c-47,0-100,31.4-126,74.7C45.1,112.5,42,114.1,38.8,114.1z"/> </g> <path fill="#0076FD" d="M260.4,111.2V93.1c8.2,0.3,16.3,0.9,24.4,1.9c3.9,0.5,6.9-3.4,5.6-7.1c-4.6-12.7-15.6-21.7-38.5-21.7 c-21.4,0-33.5,9-38.4,21.8c-1.4,3.7,1.6,7.7,5.6,7.2c8-1.1,16.1-1.8,24.3-2.1v18.1C112.6,116.3,9,225.7,9,357.5v4.5 c0,9,7.3,16.4,16.4,16.4h48c7.8,27.2,32.9,47.2,62.6,47.2c29.7,0,54.8-20,62.6-47.2h108.9c7.8,27.2,32.9,47.2,62.6,47.2 s54.8-20,62.6-47.2h47.3c9,0,16.4-7.3,16.4-16.4v-7.2C496.5,223,391.3,115.3,260.4,111.2z M163.7,378.4 c-5.9,9.1-16.1,15.1-27.7,15.1c-11.6,0-21.8-6-27.7-15.1c-3.4-5.2-5.3-11.3-5.3-17.9c0-12.7,7.2-23.7,17.7-29.3 c4.6-2.4,9.8-3.8,15.3-3.8c5.5,0,10.7,1.4,15.3,3.8c10.5,5.5,17.7,16.6,17.7,29.3C169,367.1,167.1,373.3,163.7,378.4z M370.1,393.6c-11.6,0-21.8-6-27.7-15.1c-3.4-5.2-5.3-11.3-5.3-17.9c0-12.7,7.2-23.7,17.7-29.3c4.6-2.4,9.8-3.8,15.3-3.8 c5.5,0,10.7,1.4,15.3,3.8c10.5,5.5,17.7,16.6,17.7,29.3c0,6.6-2,12.8-5.3,17.9C392,387.5,381.7,393.6,370.1,393.6z M428.3,331.2 c-10.7-21.3-32.8-35.9-58.2-35.9s-47.4,14.6-58.2,35.9H194.2c-10.7-21.3-32.8-35.9-58.2-35.9c-25.4,0-47.4,14.6-58.2,35.9H57.6 c11.7-97.3,94.7-172.9,195.1-172.9S436.2,234,447.9,331.2H428.3z"/> </g> </g> </svg><span class="tag">habladores</span></div>
+    <p>Sube el inventario y descarga un solo PDF con un hablador por vehículo, en blanco y negro, tamaño carta vertical.</p>
+  </div>
+  <div class="grid">
+    <div>
+      <section class="card" aria-labelledby="h1">
+        <h2 id="h1">1. Sube el inventario</h2>
+        <p class="hint">Excel (.xlsx) o CSV. La primera fila con la columna PLACA se toma como encabezado.</p>
+        <div class="drop" id="drop">
+          <p style="margin:0 0 10px"><strong>Arrastra el archivo aquí</strong> o</p>
+          <input type="file" id="file" accept=".xlsx,.xls,.csv" aria-label="Archivo de inventario">
+        </div>
+        <div class="row" style="margin-top:12px" id="sheetRow" hidden>
+          <label for="sheetSel" style="font-size:13px;color:var(--muted)">Hoja</label>
+          <select id="sheetSel" style="width:auto"></select>
+        </div>
+        <p class="msg" id="loadMsg" role="status"></p>
+      </section>
+      <section class="card" aria-labelledby="h2">
+        <h2 id="h2">2. Revisa y elige los vehículos</h2>
+        <p class="hint">Toca una fila para verla en la vista previa. Las filas con datos faltantes no se incluyen, salvo que lo actives abajo.</p>
+        <div class="sum"><span id="count"></span><span id="exnote"></span></div>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th><input type="checkbox" id="all" aria-label="Elegir todos los completos"></th><th>Placa</th><th>Marca</th><th>Línea</th><th>Cilindraje</th><th>Modelo</th><th>Kilometraje</th><th>Precio</th><th>Estado</th></tr></thead>
+            <tbody id="tb"></tbody>
+          </table>
+        </div>
+        <label class="chk"><input type="checkbox" id="allowMiss"> Incluir también los vehículos con datos faltantes (se imprime un guion)</label>
+      </section>
+      <section class="card" aria-labelledby="h3">
+        <h2 id="h3">3. Descarga</h2>
+        <p class="printinfo" id="printInfo">Se imprimirán 0 habladores.</p>
+        <button class="primary big" id="go" type="button">Descargar todo</button>
+        <p class="msg" id="goMsg" role="status" style="margin:8px 0 0"></p>
+        <div class="byplate">
+          <label class="f" for="onePl">Descargar por placa</label>
+          <div class="row">
+            <input type="text" id="onePl" list="plList" placeholder="Busca o escribe la placa, ej. KQM372" autocomplete="off" spellcheck="false" style="flex:1;min-width:190px;text-transform:uppercase">
+            <datalist id="plList"></datalist>
+            <button type="button" id="goOne">Descargar placa</button>
+          </div>
+          <p class="msg" id="oneMsg" role="status" style="margin:8px 0 0"></p>
+        </div>
+      </section>
+    </div>
+    <aside class="side">
+      <section class="card">
+        <h2>Vista previa</h2>
+        <p class="cap" id="pvCap"></p>
+        <div class="paper" id="pv"></div>
+      </section>
+      <details class="card" id="adj">
+        <summary id="h4">Ajustes del hablador</summary>
+        <div class="row" style="margin:0 0 14px"><a id="adminLink" class="btn green" href="#" target="_blank" rel="noopener" hidden>Agregar o eliminar asesores</a></div>
+        <label class="f" for="logoIn">Logo del hablador (por defecto, el de Bellpi; sale en negro)</label>
+        <div class="logoRow">
+          <input type="file" id="logoIn" accept="image/png,image/jpeg,image/svg+xml,image/webp" aria-label="Logo" style="max-width:230px">
+          <img id="logoImg" alt="Logo en uso">
+          <button type="button" id="logoClear" hidden>Usar el de Bellpi</button>
+        </div>
+        <label class="f" for="tag">Eslogan junto al logo</label>
+        <input type="text" id="tag" value="Carros usados con garantía">
+        <label class="f" for="qrUrl">Enlace de la página del asesor (para el QR)</label>
+        <input type="text" id="qrUrl" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url" autocomplete="off" spellcheck="false">
+        <p class="hint" id="qrHint" style="margin:6px 0 0"></p>
+        <label class="f" for="iconIn">Icono al centro del QR</label>
+        <div class="logoRow">
+          <input type="file" id="iconIn" accept="image/png,image/jpeg,image/svg+xml,image/webp" aria-label="Icono del QR" style="max-width:230px">
+          <img id="iconImg" alt="Icono del QR" hidden>
+          <button type="button" id="iconClear" hidden>Usar el icono genérico</button>
+        </div>
+        <p class="hint" style="margin:6px 0 0">Por defecto es un globo de chat. Puedes subir otro icono, por ejemplo el de WhatsApp que descargues de sus recursos de marca; sale en blanco y negro.</p>
+<label class="f" for="legal">Texto legal al pie</label>
+        <textarea id="legal"></textarea>
+      </details>
+    </aside>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+//CORE-START
+var PW=612,PH=792,MG=36;
+var DEFAULT_LEGAL="Este vehículo es un automotor usado y BELLPI. Lo comercializa en las condiciones que se encuentra de acuerdo con el Artículo 8 de la ley 1480 de 2011. La disponibilidad de este vehículo estará sujeta al inventario disponible en la fecha de la aceptación de la cotización. El valor del vehículo no incluye costos adicionales como pólizas de seguro, traspaso, impuestos y/o accesorios. La cotización tiene una vigencia 8 días hábiles contados a partir de su emisión, después de este término el concesionario podrá disponer del vehículo para su venta.";
+var FIELDS=[
+ {key:"placa",label:"Placa",aliases:["PLACA"]},
+ {key:"marca",label:"Marca",aliases:["MARCA"]},
+ {key:"linea",label:"Línea",aliases:["LINEA"]},
+ {key:"cil",label:"Cilindraje",aliases:["CILINDRAJE","CC"]},
+ {key:"modelo",label:"Modelo",aliases:["MODELO","ANO"]},
+ {key:"km",label:"Kilometraje",aliases:["KILOMETRAJE","KM"]},
+ {key:"precio",label:"Precio",aliases:["PRECIO","VALOR"]}
+];
+function norm(s){return String(s==null?"":s).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s+/g," ").trim().toUpperCase();}
+function clean(v){return String(v==null?"":v).replace(/\s+/g," ").trim();}
+function digits(v){return String(v==null?"":v).replace(/\D/g,"");}
+function fmtInt(d){return String(parseInt(d,10)).replace(/\B(?=(\d{3})+(?!\d))/g,".");}
+function findHeader(rows){
+ for(var i=0;i<Math.min(rows.length,20);i++){
+  var cells=(rows[i]||[]).map(norm);
+  if(cells.indexOf("PLACA")>=0){
+   var idx={};
+   FIELDS.forEach(function(f){idx[f.key]=cells.findIndex(function(c){return f.aliases.indexOf(c)>=0;});});
+   return {row:i,idx:idx};
+  }
+ }
+ return null;
+}
+function parseRows(rows){
+ var h=findHeader(rows);
+ if(!h)return null;
+ var recs=[];
+ for(var i=h.row+1;i<rows.length;i++){
+  var r=rows[i]||[];
+  var get=function(k){return h.idx[k]>=0?r[h.idx[k]]:"";};
+  if(!clean(get("placa")))continue;
+  var rec={};
+  FIELDS.forEach(function(f){rec[f.key]=get(f.key);});
+  recs.push(rec);
+ }
+ var absent=FIELDS.filter(function(f){return h.idx[f.key]<0;}).map(function(f){return f.label;});
+ return {recs:recs,absent:absent};
+}
+function buildVehicle(rec){
+ var v={},missing=[];
+ v.placa=clean(rec.placa).toUpperCase().replace(/[\s-]/g,"");
+ v.marca=clean(rec.marca).toUpperCase();
+ v.linea=clean(rec.linea);
+ var yr=digits(rec.modelo);
+ v.modelo=/^(19|20)\d{2}$/.test(yr)?yr:"";
+ var kd=digits(rec.km);
+ v.km=kd!==""?fmtInt(kd)+" km":"";
+ var cr=clean(rec.cil);
+ if(/^\d+[.,]\d$/.test(cr)){v.cil=fmtInt(String(Math.round(parseFloat(cr.replace(",","."))*1000)))+" cc";}
+ else if(/\d/.test(cr)){v.cil=fmtInt(digits(cr))+" cc";}
+ else{v.cil=cr;}
+ var pd=digits(rec.precio).replace(/^0+/,"");
+ v.precio=pd!==""?"$ "+fmtInt(pd):"";
+ FIELDS.forEach(function(f){if(!v[f.key])missing.push(f.label);});
+ return {v:v,missing:missing};
+}
+function wrapText(text,size,maxW,m){
+ var words=clean(text).split(" "),lines=[],cur="";
+ words.forEach(function(w){
+  var t=cur?cur+" "+w:w;
+  if(m(t,size,false)>maxW&&cur){lines.push(cur);cur=w;}else cur=t;
+ });
+ if(cur)lines.push(cur);
+ return lines;
+}
+function qrMatrix(text){
+ var q=qrcode(0,"Q");q.addData(text);q.make();
+ var n=q.getModuleCount(),M=[];
+ for(var r=0;r<n;r++){var row=[];for(var c=0;c<n;c++)row.push(q.isDark(r,c));M.push(row);}
+ return M;
+}
+function layout(v,o){
+ var P=[],m=o.measure,CX=PW/2,BX=56,BW=PW-2*BX;
+ var fit=function(s,size,bold,maxW,min){while(size>(min||9)&&m(s,size,bold)>maxW)size-=1;return size;};
+ var d=function(x){return x||"—";};
+ var qrUrl=(o.qrBase&&v.placa)?o.qrBase+(o.qrBase.indexOf("?")>=0?"&":"?")+"p="+encodeURIComponent(v.placa):"";
+ var dy=qrUrl?0:50;
+ P.push({t:"rect",x:MG,y:MG,w:PW-2*MG,h:PH-2*MG,fill:false,lw:1});
+ if(o.logo&&o.logo.w>0&&o.logo.h>0){
+  var hh=46,ww=o.logo.w/o.logo.h*hh;
+  if(ww>240){ww=240;hh=ww*o.logo.h/o.logo.w;}
+  P.push({t:"img",data:o.logo.data,x:(PW-ww)/2,y:100-hh,w:ww,h:hh});
+ }else{
+  P.push({t:"text",s:"bellpi",x:CX,y:98,size:40,bold:true,align:"center"});
+ }
+ if(clean(o.tagline)){
+  var tg=clean(o.tagline);
+  P.push({t:"text",s:tg,x:CX,y:122,size:fit(tg,12,false,400,8),align:"center"});
+ }
+ var bx=96,bw=PW-2*bx;
+ P.push({t:"rect",x:bx,y:140+dy,w:bw,h:108,fill:false,lw:3.5});
+ P.push({t:"rect",x:bx+6,y:146+dy,w:bw-12,h:96,fill:false,lw:1});
+ var pl=d(v.placa);
+ P.push({t:"text",s:pl,x:CX,y:220+dy,size:fit(pl,72,true,bw-40,32),bold:true,align:"center"});
+ var mk=d(v.marca),ln=d(v.linea);
+ P.push({t:"text",s:mk,x:CX,y:276+dy,size:fit(mk,20,false,BW,10),align:"center"});
+ P.push({t:"text",s:ln,x:CX,y:312+dy,size:fit(ln,36,true,BW,14),bold:true,align:"center"});
+ var cw=BW/3,cols=[["Modelo",v.modelo],["Kilometraje",v.km],["Cilindraje",v.cil]];
+ cols.forEach(function(c,i){
+  var cx=BX+cw*i+cw/2,val=d(c[1]);
+  P.push({t:"text",s:c[0],x:cx,y:354+dy,size:14,align:"center"});
+  P.push({t:"text",s:val,x:cx,y:388+dy,size:fit(val,28,true,cw-20,12),bold:true,align:"center"});
+  if(i>0)P.push({t:"line",x1:BX+cw*i,y1:334+dy,x2:BX+cw*i,y2:398+dy,lw:1});
+ });
+ var ls=8.5,lead=10.5,lines=wrapText(o.legal||"",ls,PW-2*MG-40,m);
+ var lineY=PH-(MG+14+lines.length*lead+8);
+ var priceTop;
+ if(qrUrl){
+  var QS=128,qy=lineY-10-QS;
+  priceTop=qy-6-110;
+  var mat=qrMatrix(qrUrl),n=mat.length,ms=QS/(n+8),ox=BX,oy=qy;
+  var k=Math.round(0.24*n);if(k%2===0)k+=1;
+  var k0=(n-k)/2;
+  for(var r=0;r<n;r++){
+   var c0=-1;
+   for(var c=0;c<=n;c++){
+    var dark=c<n&&mat[r][c]&&!(r>=k0&&r<k0+k&&c>=k0&&c<k0+k);
+    if(dark&&c0<0)c0=c;
+    if(!dark&&c0>=0){P.push({t:"rect",x:ox+(c0+4)*ms,y:oy+(r+4)*ms,w:(c-c0)*ms+0.25,h:ms+0.25,fill:true,lw:0});c0=-1;}
+   }
+  }
+  var ccx=ox+(4+n/2)*ms,ccy=oy+(4+n/2)*ms,s=(k-2)*ms;
+  if(o.qrIcon&&o.qrIcon.w>0&&o.qrIcon.h>0){
+   var iw=s,ih=s*o.qrIcon.h/o.qrIcon.w;
+   if(ih>s){ih=s;iw=s*o.qrIcon.w/o.qrIcon.h;}
+   P.push({t:"img",data:o.qrIcon.data,x:ccx-iw/2,y:ccy-ih/2,w:iw,h:ih,alias:"qricon"});
+  }else{
+   var bh=s*0.78;
+   P.push({t:"rrect",x:ccx-s/2,y:ccy-s/2,w:s,h:bh,r:s*0.22,fill:false,lw:Math.max(1,s*0.09)});
+   P.push({t:"tri",pts:[ccx-s*0.30,ccy-s/2+bh-0.5,ccx-s*0.34,ccy+s/2,ccx-s*0.02,ccy-s/2+bh-0.5]});
+   [-0.22,0,0.22].forEach(function(dx){P.push({t:"circle",cx:ccx+dx*s,cy:ccy-s/2+bh/2,r:s*0.065});});
+  }
+  var tx=BX+QS+14,t1="Escanea y habla",t2="con tu asesor",tz=fit(t1,26,true,BX+BW-tx,12);
+  P.push({t:"text",s:t1,x:tx,y:qy+QS/2-2,size:tz,bold:true});
+  P.push({t:"text",s:t2,x:tx,y:qy+QS/2+tz*1.15-2,size:tz,bold:true});
+ }else{
+  priceTop=398+dy+34;
+ }
+ P.push({t:"rect",x:BX,y:priceTop,w:BW,h:110,fill:false,lw:4});
+ var pr=d(v.precio);
+ P.push({t:"text",s:pr,x:CX,y:priceTop+81,size:fit(pr,72,true,BW-36,28),bold:true,align:"center"});
+ if(lines.length){
+  P.push({t:"line",x1:MG,y1:lineY,x2:PW-MG,y2:lineY,lw:1});
+  lines.forEach(function(s,i){P.push({t:"text",s:s,x:MG+20,y:lineY+14+i*lead,size:ls});});
+ }
+ return P;
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function primsToSvg(P){
+ var s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+PW+' '+PH+'" role="img" aria-label="Vista previa del hablador"><rect width="'+PW+'" height="'+PH+'" fill="#fff"/>';
+ P.forEach(function(p){
+  if(p.t==="rect"){s+='<rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" '+(p.fill?'fill="#000"':'fill="none" stroke="#000" stroke-width="'+(p.lw||1)+'"')+'/>';}
+  else if(p.t==="line"){s+='<line x1="'+p.x1+'" y1="'+p.y1+'" x2="'+p.x2+'" y2="'+p.y2+'" stroke="#000" stroke-width="'+(p.lw||1)+'"/>';}
+  else if(p.t==="img"){s+='<image href="'+p.data+'" x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'"/>';}
+  else if(p.t==="rrect"){s+='<rect x="'+p.x+'" y="'+p.y+'" width="'+p.w+'" height="'+p.h+'" rx="'+p.r+'" fill="none" stroke="#000" stroke-width="'+p.lw+'"/>';}
+  else if(p.t==="tri"){s+='<polygon points="'+p.pts.join(" ")+'" fill="#000"/>';}
+  else if(p.t==="circle"){s+='<circle cx="'+p.cx+'" cy="'+p.cy+'" r="'+p.r+'" fill="#000"/>';}
+  else{
+   var a=p.align==="center"?"middle":p.align==="right"?"end":"start";
+   s+='<text x="'+p.x+'" y="'+p.y+'" font-size="'+p.size+'" font-weight="'+(p.bold?700:400)+'" text-anchor="'+a+'" fill="'+(p.color==="#fff"?"#fff":"#000")+'" font-family="Helvetica, Arial, sans-serif">'+esc(p.s)+'</text>';
+  }
+ });
+ return s+"</svg>";
+}
+function jsPDFClass(){return (typeof jspdf!=="undefined"&&jspdf.jsPDF)?jspdf.jsPDF:null;}
+function makeMeasure(){
+ var J=jsPDFClass(),md=new J({unit:"pt",format:"letter"});
+ return function(s,size,bold){md.setFont("helvetica",bold?"bold":"normal");md.setFontSize(size);return md.getTextWidth(s);};
+}
+function drawPrims(doc,P){
+ P.forEach(function(p){
+  if(p.t==="rect"){doc.setLineWidth(p.lw||1);doc.setDrawColor(0);doc.setFillColor(0);doc.rect(p.x,p.y,p.w,p.h,p.fill?"F":"S");}
+  else if(p.t==="line"){doc.setLineWidth(p.lw||1);doc.setDrawColor(0);doc.line(p.x1,p.y1,p.x2,p.y2);}
+  else if(p.t==="img"){doc.addImage(p.data,"PNG",p.x,p.y,p.w,p.h,p.alias||"logo");}
+  else if(p.t==="rrect"){doc.setLineWidth(p.lw||1);doc.setDrawColor(0);doc.roundedRect(p.x,p.y,p.w,p.h,p.r,p.r,"S");}
+  else if(p.t==="tri"){doc.setFillColor(0);doc.triangle(p.pts[0],p.pts[1],p.pts[2],p.pts[3],p.pts[4],p.pts[5],"F");}
+  else if(p.t==="circle"){doc.setFillColor(0);doc.circle(p.cx,p.cy,p.r,"F");}
+  else{
+   doc.setFont("helvetica",p.bold?"bold":"normal");doc.setFontSize(p.size);
+   var c=p.color==="#fff"?255:0;doc.setTextColor(c,c,c);
+   doc.text(p.s,p.x,p.y,{align:p.align||"left"});
+  }
+ });
+}
+function buildPdf(list,o){
+ var J=jsPDFClass(),doc=new J({unit:"pt",format:"letter",orientation:"portrait",compress:true});
+ doc.setProperties({title:"Habladores Bellpi"});
+ o.measure=o.measure||makeMeasure();
+ list.forEach(function(v,i){if(i>0)doc.addPage();drawPrims(doc,layout(v,o));});
+ return doc;
+}
+var Core={qrMatrix:qrMatrix,parseRows:parseRows,buildVehicle:buildVehicle,layout:layout,primsToSvg:primsToSvg,buildPdf:buildPdf,makeMeasure:makeMeasure,DEFAULT_LEGAL:DEFAULT_LEGAL,FIELDS:FIELDS};
+//CORE-END
+(function(){
+ if(typeof document==="undefined")return;
+ var $=function(id){return document.getElementById(id);};
+ var S={items:[],active:0,isSample:true,logo:null,qrIcon:null,workbook:null,fileName:""};
+ var dl=null;
+ try{if(window.claude&&claude.use){claude.use("downloads").then(function(d){dl=d;}).catch(function(){});}}catch(e){}
+ $("legal").value=DEFAULT_LEGAL;
+ function mk(rec){var b=buildVehicle(rec);return {rec:rec,v:b.v,missing:b.missing,sel:b.missing.length===0};}
+ function sample(){S.items=[mk({placa:"KQM372",marca:"NISSAN",linea:"MARCH",cil:"1.598",modelo:"2023",km:"42.877",precio:"$55.900.000"})];S.isSample=true;S.active=0;}
+ function allow(){return $("allowMiss").checked;}
+ function elig(it){return it.missing.length===0||allow();}
+ function qrBase(){var u=$("qrUrl").value.trim();return /^https:\/\//i.test(u)?u:"";}
+ function qrHint(){var u=$("qrUrl").value.trim(),e=$("qrHint");e.style.color=(u&&!qrBase())?"var(--warn)":"var(--muted)";e.textContent=!u?"Sin enlace, el hablador sale sin QR.":(!qrBase()?"El enlace debe empezar por https://":"Cada QR agrega ?p=PLACA al final del enlace.");
+  var al=$("adminLink");if(qrBase()){al.href=qrBase()+(qrBase().indexOf("?")>=0?"&":"?")+"admin=1";al.hidden=false;}else{al.hidden=true;}}
+ function opts(){return {legal:$("legal").value,tagline:$("tag").value,logo:S.logo,qrIcon:S.qrIcon,qrBase:qrBase(),measure:Core.makeMeasure()};}
+ function renderPreview(){
+  var it=S.items[S.active]||S.items[0];
+  if(!it){$("pv").innerHTML="";return;}
+  $("pv").innerHTML=primsToSvg(layout(it.v,opts()));
+  $("pvCap").textContent=(S.isSample?"Ejemplo: ":"")+it.v.placa+(it.missing.length?" · faltan: "+it.missing.join(", "):"");
+ }
+ function cell(tr,txt,cls){var td=document.createElement("td");td.textContent=txt;if(cls)td.className=cls;tr.appendChild(td);return td;}
+ function renderTable(){
+  var tb=$("tb");tb.innerHTML="";
+  S.items.forEach(function(it,i){
+   var tr=document.createElement("tr");tr.tabIndex=0;if(i===S.active)tr.className="act";
+   var td=document.createElement("td"),cb=document.createElement("input");
+   cb.type="checkbox";cb.checked=it.sel&&elig(it);cb.disabled=!elig(it);cb.setAttribute("aria-label","Incluir "+it.v.placa);
+   cb.addEventListener("click",function(e){e.stopPropagation();});
+   cb.addEventListener("change",function(){it.sel=cb.checked;updateCount();});
+   td.appendChild(cb);tr.appendChild(td);
+   cell(tr,it.v.placa,"pl");cell(tr,it.v.marca);cell(tr,it.v.linea);cell(tr,it.v.cil);cell(tr,it.v.modelo);cell(tr,it.v.km);cell(tr,it.v.precio);
+   var st=document.createElement("td"),pill=document.createElement("span");
+   pill.className="pill "+(it.missing.length?"no":"ok");pill.textContent=it.missing.length?"Falta: "+it.missing.join(", "):"Listo";
+   st.appendChild(pill);tr.appendChild(st);
+   var pick=function(){S.active=i;[].forEach.call(tb.children,function(r,j){r.className=j===i?"act":"";});renderPreview();};
+   tr.addEventListener("click",pick);
+   tr.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+   tb.appendChild(tr);
+  });
+  updateCount();
+ }
+ function chosen(){return S.items.filter(function(it){return it.sel&&elig(it);});}
+ function updateCount(){
+  var n=S.items.length,ok=S.items.filter(function(i){return i.missing.length===0;}).length,c=chosen().length;
+  $("count").textContent=n+(n===1?" vehículo":" vehículos")+" · "+ok+" completos · "+(n-ok)+" con datos faltantes";
+  $("exnote").textContent=S.isSample?"Datos de ejemplo. Sube tu inventario para reemplazarlos.":S.fileName;
+  var go=$("go");go.textContent=c?"Descargar todo ("+c+")":"Descargar todo";
+  go.disabled=c===0;
+  $("printInfo").textContent=c?"Se imprimirán "+c+(c===1?" hablador (1 hoja carta).":" habladores ("+c+" hojas carta)."):"No hay habladores elegidos para imprimir.";
+  var dlst=$("plList");dlst.innerHTML="";S.items.forEach(function(it){var o=document.createElement("option");o.value=it.v.placa||"";dlst.appendChild(o);});
+  $("all").checked=c>0&&c===S.items.filter(elig).length;
+ }
+ function refresh(){renderTable();renderPreview();}
+ function msg(id,t,err){var e=$(id);if(id==="loadMsg"&&!err)t="";e.textContent=t;e.className="msg"+(err?" err":"");}
+ function loadSheet(name){
+  var ws=S.workbook.Sheets[name];
+  var rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""});
+  var r=parseRows(rows);
+  if(!r)return false;
+  S.items=r.recs.map(mk);S.isSample=false;S.active=0;
+  if(!S.items.length){msg("loadMsg","La hoja \""+name+"\" tiene encabezados pero ninguna fila con placa.",true);return true;}
+  msg("loadMsg",r.absent.length?"Cargado. No encontré las columnas: "+r.absent.join(", ")+". Esas filas aparecerán con datos faltantes.":"Cargado: "+S.items.length+" vehículos de la hoja \""+name+"\".",false);
+  refresh();return true;
+ }
+ function handleFile(f){
+  if(!f)return;
+  S.fileName=f.name;msg("loadMsg","Leyendo "+f.name+"…",false);
+  var isCsv=/\.csv$/i.test(f.name),rd=new FileReader();
+  rd.onerror=function(){msg("loadMsg","No pude leer el archivo. Pruébalo de nuevo.",true);};
+  rd.onload=function(){
+   try{
+    S.workbook=isCsv?XLSX.read(rd.result,{type:"string"}):XLSX.read(rd.result,{type:"array"});
+    var names=S.workbook.SheetNames,sel=$("sheetSel");sel.innerHTML="";
+    names.forEach(function(n){var o=document.createElement("option");o.value=n;o.textContent=n;sel.appendChild(o);});
+    $("sheetRow").hidden=names.length<2;
+    var found=null;
+    for(var i=0;i<names.length&&!found;i++){
+     var rows=XLSX.utils.sheet_to_json(S.workbook.Sheets[names[i]],{header:1,raw:false,defval:""});
+     if(findHeader(rows))found=names[i];
+    }
+    if(!found){msg("loadMsg","No encontré una columna PLACA en ninguna hoja. Revisa los encabezados del archivo.",true);return;}
+    sel.value=found;loadSheet(found);
+   }catch(e){msg("loadMsg","El archivo no se pudo abrir. Verifica que sea un Excel o CSV válido.",true);}
+  };
+  if(isCsv)rd.readAsText(f,"utf-8");else rd.readAsArrayBuffer(f);
+ }
+ $("file").addEventListener("change",function(e){handleFile(e.target.files[0]);});
+ $("sheetSel").addEventListener("change",function(e){if(!loadSheet(e.target.value))msg("loadMsg","Esa hoja no tiene una columna PLACA.",true);});
+ var drop=$("drop");
+ ["dragenter","dragover"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.add("over");});});
+ ["dragleave","drop"].forEach(function(n){drop.addEventListener(n,function(e){e.preventDefault();drop.classList.remove("over");});});
+ drop.addEventListener("drop",function(e){handleFile(e.dataTransfer.files[0]);});
+ $("all").addEventListener("change",function(e){S.items.forEach(function(it){if(elig(it))it.sel=e.target.checked;});renderTable();});
+ $("allowMiss").addEventListener("change",function(){S.items.forEach(function(it){if(it.missing.length)it.sel=allow();});renderTable();});
+ ["legal","tag"].forEach(function(id){$(id).addEventListener("input",renderPreview);});
+ $("qrUrl").addEventListener("input",function(){qrHint();try{localStorage.setItem("bellpi-qr-url",$("qrUrl").value.trim());}catch(e){}renderPreview();});
+ var DEFAULT_QR="https://script.google.com/macros/s/AKfycbxXHxNAdaBjGcdYEriMImcpFizJ46uM0V2xSM3fwqe31wWWhHxr-mHG9pTZ1ZUOagA2XQ/exec";
+ $("qrUrl").value=DEFAULT_QR;
+ try{var qs=localStorage.getItem("bellpi-qr-url");if(qs)$("qrUrl").value=qs;}catch(e){}
+ qrHint();
+ function processImage(url,revoke,mode,ok,bad){
+  var img=new Image();
+  img.onload=function(){
+   var maxW=mode==="icon"?512:800,nw=img.naturalWidth||(mode==="icon"?512:1920),nh=img.naturalHeight||(mode==="icon"?512:559),sc=Math.min(1,maxW/nw),w=Math.round(nw*sc),h=Math.round(nh*sc);
+   var cv=document.createElement("canvas");cv.width=w;cv.height=h;
+   var cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,w,h);cx.drawImage(img,0,0,w,h);
+   var id=cx.getImageData(0,0,w,h),px=id.data;
+   for(var i=0;i<px.length;i+=4){
+    var g=Math.round(px[i]*.299+px[i+1]*.587+px[i+2]*.114);
+    g=mode==="icon"?(g<200?0:255):Math.max(0,Math.min(255,Math.round((g-90)*255/110)));
+    px[i]=px[i+1]=px[i+2]=g;px[i+3]=255;
+   }
+   cx.putImageData(id,0,0);
+   if(revoke)URL.revokeObjectURL(url);
+   ok({data:cv.toDataURL("image/png"),w:w,h:h});
+  };
+  img.onerror=function(){if(revoke)URL.revokeObjectURL(url);bad();};
+  img.src=url;
+ }
+ function badImg(){msg("loadMsg","No pude leer esa imagen. Usa PNG, JPG, WebP o SVG.",true);}
+ function applyLogo(url,custom,revoke){
+  processImage(url,revoke,"logo",function(l){
+   S.logo=l;$("logoImg").src=l.data;$("logoClear").hidden=!custom;
+   if(custom){try{localStorage.setItem("bellpi-logo",JSON.stringify(l));}catch(e){}}
+   renderPreview();
+  },badImg);
+ }
+ function defaultLogo(){
+  try{
+   var el=$("brandLogo").cloneNode(true);el.setAttribute("width","1920");el.setAttribute("height","559");
+   var str=new XMLSerializer().serializeToString(el);
+   applyLogo(URL.createObjectURL(new Blob([str],{type:"image/svg+xml;charset=utf-8"})),false,true);
+  }catch(e){}
+ }
+ $("logoIn").addEventListener("change",function(e){if(e.target.files[0])applyLogo(URL.createObjectURL(e.target.files[0]),true,true);});
+ $("logoClear").addEventListener("click",function(){$("logoIn").value="";try{localStorage.removeItem("bellpi-logo");}catch(e){}defaultLogo();});
+ var saved=null;
+ try{saved=JSON.parse(localStorage.getItem("bellpi-logo")||"null");}catch(e){}
+ if(saved&&saved.data){S.logo=saved;$("logoImg").src=saved.data;$("logoClear").hidden=false;}else{defaultLogo();}
+ function showIcon(l){S.qrIcon=l;$("iconImg").src=l?l.data:"";$("iconImg").hidden=!l;$("iconClear").hidden=!l;}
+ $("iconIn").addEventListener("change",function(e){
+  var f=e.target.files[0];if(!f)return;
+  processImage(URL.createObjectURL(f),true,"icon",function(l){showIcon(l);try{localStorage.setItem("bellpi-qr-icon",JSON.stringify(l));}catch(e){}renderPreview();},badImg);
+ });
+ $("iconClear").addEventListener("click",function(){$("iconIn").value="";showIcon(null);try{localStorage.removeItem("bellpi-qr-icon");}catch(e){}renderPreview();});
+ try{var si=JSON.parse(localStorage.getItem("bellpi-qr-icon")||"null");if(si&&si.data)showIcon(si);}catch(e){}
+ function save(name,data,id){
+  if(!dl){
+   try{
+    var blob=(data instanceof Blob)?data:new Blob([data],{type:"text/csv;charset=utf-8"});
+    var u=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=u;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);
+    setTimeout(function(){URL.revokeObjectURL(u);},4000);
+    msg(id,"Descarga iniciada. Revisa tu carpeta de descargas.",false);
+   }catch(e){msg(id,"No se pudo descargar el archivo en este navegador.",true);}
+   return Promise.resolve();
+  }
+  return dl.save({filename:name,data:data}).then(function(r){msg(id,r&&r.status==="saved"?"Archivo guardado.":"Listo.",false);}).catch(function(e){
+   msg(id,e&&e.code==="declined"?"Cancelaste la descarga.":"No se pudo guardar el archivo ("+((e&&e.code)||"error")+").",true);
+  });
+ }
+ $("go").addEventListener("click",function(){
+  var list=chosen().map(function(i){return i.v;});
+  if(!list.length)return;
+  var b=$("go");b.disabled=true;msg("goMsg","Generando "+list.length+" páginas…",false);
+  setTimeout(function(){
+   try{
+    var doc=buildPdf(list,opts()),blob=doc.output("blob");
+    save("Habladores Bellpi.pdf",blob,"goMsg").then(function(){b.disabled=false;updateCount();});
+   }catch(e){msg("goMsg","No se pudo generar el PDF: "+(e&&e.message||"error"),true);b.disabled=false;}
+  },30);
+ });
+ function normPl(x){return String(x||"").toUpperCase().replace(/[\s-]/g,"");}
+ $("goOne").addEventListener("click",function(){
+  var q=normPl($("onePl").value);
+  if(!q){msg("oneMsg","Escribe la placa.",true);return;}
+  var it=S.items.filter(function(i){return normPl(i.v.placa)===q;})[0];
+  if(!it){msg("oneMsg","No encontré la placa "+q+" en el inventario.",true);return;}
+  if(!elig(it)){msg("oneMsg","La placa "+q+" tiene datos faltantes ("+it.missing.join(", ")+"). Activa \"Incluir también los vehículos con datos faltantes\" para descargarla.",true);return;}
+  var b=$("goOne");b.disabled=true;msg("oneMsg","Generando…",false);
+  setTimeout(function(){
+   try{
+    var doc=buildPdf([it.v],opts()),blob=doc.output("blob");
+    save("Hablador "+it.v.placa+".pdf",blob,"oneMsg").then(function(){b.disabled=false;});
+   }catch(e){msg("oneMsg","No se pudo generar el PDF: "+(e&&e.message||"error"),true);b.disabled=false;}
+  },30);
+ });
+ $("onePl").addEventListener("input",function(){msg("oneMsg","",false);});
+ sample();refresh();
+})();
+</script>
+</body>
+</html>
